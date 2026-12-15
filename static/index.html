@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SparkL – Two-Wheeler Technician Training Management Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Login View (shown only when unauthenticated; admin data is never rendered here) -->
+  <div id="login-view" class="login-shell hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>SparkL</h1>
+          <p class="tagline">Learn. Practise. Prove.</p>
+        </div>
+      </div>
+      <p class="login-subtitle">Two-Wheeler Technician Training Management Platform</p>
+
+      <div class="info-banner">
+        <strong>Workshop Training Support System:</strong> Supports supervised petrol &amp; EV two-wheeler training for ITI and Polytechnic learners. It records attendance, learning, practical attempts, and trainer assessments without replacing physical workshop supervision.
+      </div>
+
+      <form id="login-form" class="stack-md">
+        <div class="field">
+          <label for="login-email">Administrator Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required placeholder="admin@sparkl.local" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter administrator password" />
+        </div>
+        <div id="login-error" class="alert alert-danger hidden" role="alert"></div>
+        <button id="login-submit" type="submit" class="btn btn-primary btn-lg btn-block">Sign In to SparkL</button>
+      </form>
+      <p class="login-footnote">Protected Administrator Portal · Authenticated session required for all records.</p>
+    </div>
+  </div>
+
+  <!-- Authenticated Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">SparkL</div>
+            <div class="brand-tagline">Learn. Practise. Prove.</div>
+          </div>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav id="nav-list" class="nav-list">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-ico">📊</span><span>Dashboard</span></button>
+        <button class="nav-item" data-page="trainees"><span class="nav-ico">👤</span><span>Trainees</span></button>
+        <button class="nav-item" data-page="batches"><span class="nav-ico">🗂️</span><span>Batches</span></button>
+        <button class="nav-item" data-page="trainers"><span class="nav-ico">🛠️</span><span>Trainers</span></button>
+        <button class="nav-item" data-page="attendance"><span class="nav-ico">📋</span><span>Attendance</span></button>
+        <button class="nav-item" data-page="modules"><span class="nav-ico">📘</span><span>Learning Modules</span></button>
+        <button class="nav-item" data-page="tasks"><span class="nav-ico">🔧</span><span>Practical Tasks</span></button>
+        <button class="nav-item" data-page="assessments"><span class="nav-ico">✅</span><span>Assessments</span></button>
+        <button class="nav-item" data-page="gallery"><span class="nav-ico">📷</span><span>Evidence Gallery</span></button>
+        <button class="nav-item" data-page="reports"><span class="nav-ico">📄</span><span>Reports</span></button>
+        <button class="nav-item" data-page="settings"><span class="nav-ico">⚙️</span><span>Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-pill">
+          <div class="admin-avatar" id="admin-avatar">A</div>
+          <div class="admin-meta">
+            <div id="admin-name-label" class="admin-name">Administrator</div>
+            <div id="admin-email-label" class="admin-email"></div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-outline-light btn-sm btn-block">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+          <div>
+            <h2 id="page-title" class="page-title">Dashboard</h2>
+            <p id="page-subtitle" class="page-subtitle">Two-Wheeler Technician Training Management Platform</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="demo-mode-pill" class="badge badge-demo hidden" title="Contains clearly labelled fictional Demo Data">Demo Data Active</span>
+          <button id="quick-refresh-btn" class="btn btn-secondary btn-sm" title="Refresh current view">↻ Refresh</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="modal-dialog" class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/api.js"></script>
+  <script src="/static/pages_core.js"></script>
+  <script src="/static/pages_training.js"></script>
+  <script src="/static/pages_assessment.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

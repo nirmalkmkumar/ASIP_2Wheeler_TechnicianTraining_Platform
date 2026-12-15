@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: sparkl-training-platform
+    runtime: python
+    buildCommand: ""
+    startCommand: python -u server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPARKL_HOST
+        value: 0.0.0.0
+      - key: SPARKL_DATA_DIR
+        value: /var/data
+      - key: SPARKL_ADMIN_EMAIL
+        value: admin@sparkl.local
+      - key: SPARKL_ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: sparkl-persistent-data
+      mountPath: /var/data
+      sizeGB: 2
