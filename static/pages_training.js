@@ -715,7 +715,7 @@
 
                     <div style="font-size:0.92rem;color:var(--text-main);white-space:pre-line;line-height:1.55;">${S.esc(l.content)}</div>
 
-                    ${l.diagram_url ? `<div style="margin-top:12px;"><img src="${S.esc(l.diagram_url)}" alt="${S.esc(l.title)} diagram" style="max-height:300px;max-width:100%;border-radius:8px;border:1px solid var(--border);background:#f8fafc;" onerror="this.style.display='none'" /></div>` : ""}
+                    ${l.diagram_url ? `<div style="margin-top:12px;"><img src="${S.esc(l.diagram_url)}" alt="${S.esc(l.title)} diagram" style="width:100%;max-width:820px;height:auto;border-radius:8px;border:1px solid var(--border);background:#f8fafc;display:block;" onerror="this.style.display='none'" /></div>` : ""}
 
                     ${
                       l.procedures && l.procedures.length

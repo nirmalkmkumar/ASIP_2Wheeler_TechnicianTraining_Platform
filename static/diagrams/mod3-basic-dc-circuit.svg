@@ -1,46 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-label="12V Circuit, Fuse Protection and Multimeter Safety">
-  <rect width="720" height="320" fill="#f8fafc" rx="12"/>
-  <rect x="16" y="16" width="688" height="44" fill="#0f172a" rx="8"/>
-  <text x="32" y="44" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="bold">MOD-03: 12V Training Circuit, Fuse Protection &amp; Safe Multimeter Use</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-label="12V Circuit, Fuse Protection and Multimeter Safety">
+  <defs>
+    <style>
+      .t-head { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-weight: 700; }
+      .t-body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-weight: 400; }
+    </style>
+  </defs>
+  <rect width="900" height="360" fill="#f8fafc" rx="14"/>
+  <rect x="18" y="18" width="864" height="50" fill="#0f172a" rx="10"/>
+  <text x="36" y="49" fill="#ffffff" font-size="18" class="t-head">MOD-03: 12V Training Circuit, Fuse Protection &amp; Safe Multimeter Use</text>
 
-  <!-- Circuit Diagram -->
-  <rect x="24" y="78" width="386" height="222" fill="#ffffff" stroke="#cbd5e1" rx="8"/>
-  <text x="40" y="104" fill="#0f172a" font-family="sans-serif" font-size="14" font-weight="bold">Simple 12V DC Circuit</text>
-  <!-- Battery -->
-  <rect x="44" y="146" width="76" height="68" fill="#e2e8f0" stroke="#334155" stroke-width="2" rx="6"/>
-  <text x="82" y="176" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="bold">12V</text>
-  <text x="82" y="194" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="11">Battery</text>
-  <text x="108" y="140" fill="#dc2626" font-family="sans-serif" font-size="12" font-weight="bold">+</text>
-  <text x="108" y="232" fill="#0284c7" font-family="sans-serif" font-size="12" font-weight="bold">-</text>
-  <!-- Top wire + Fuse + Switch -->
-  <line x1="120" y1="158" x2="165" y2="158" stroke="#dc2626" stroke-width="3"/>
-  <rect x="165" y="144" width="60" height="28" fill="#fef3c7" stroke="#d97706" rx="4"/>
-  <text x="195" y="162" text-anchor="middle" fill="#92400e" font-family="sans-serif" font-size="11" font-weight="bold">FUSE</text>
-  <line x1="225" y1="158" x2="265" y2="158" stroke="#dc2626" stroke-width="3"/>
-  <rect x="265" y="144" width="62" height="28" fill="#e0f2fe" stroke="#0284c7" rx="4"/>
-  <text x="296" y="162" text-anchor="middle" fill="#0c4a6e" font-family="sans-serif" font-size="11" font-weight="bold">SWITCH</text>
-  <line x1="327" y1="158" x2="364" y2="158" stroke="#dc2626" stroke-width="3"/>
-  <line x1="364" y1="158" x2="364" y2="176" stroke="#dc2626" stroke-width="3"/>
-  <!-- Load Lamp -->
-  <circle cx="364" cy="194" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
-  <text x="364" y="198" text-anchor="middle" fill="#854d0e" font-family="sans-serif" font-size="10" font-weight="bold">LAMP</text>
-  <!-- Return wire -->
-  <line x1="364" y1="212" x2="364" y2="230" stroke="#1e293b" stroke-width="3"/>
-  <line x1="364" y1="230" x2="120" y2="230" stroke="#1e293b" stroke-width="3"/>
-  <line x1="120" y1="230" x2="120" y2="206" stroke="#1e293b" stroke-width="3"/>
-  <text x="40" y="274" fill="#991b1b" font-family="sans-serif" font-size="11" font-weight="bold">Never bypass a blown fuse or fit a higher-ampere fuse!</text>
+  <!-- Left Card: Circuit -->
+  <rect x="24" y="86" width="468" height="254" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" rx="10"/>
+  <text x="42" y="114" fill="#0f172a" font-size="15" class="t-head">Simple 12V DC Training Circuit</text>
 
-  <!-- Multimeter Rules -->
-  <rect x="424" y="78" width="272" height="222" fill="#ffffff" stroke="#cbd5e1" rx="8"/>
-  <text x="440" y="104" fill="#0f172a" font-family="sans-serif" font-size="14" font-weight="bold">Multimeter Safe Setup</text>
-  <rect x="440" y="120" width="240" height="44" fill="#d1fae5" stroke="#059669" rx="6"/>
-  <text x="452" y="139" fill="#065f46" font-family="sans-serif" font-size="12" font-weight="bold">DC Voltage (V⎓)</text>
-  <text x="452" y="155" fill="#065f46" font-family="sans-serif" font-size="11">Measure in parallel across 12V circuit</text>
+  <rect x="46" y="156" width="88" height="74" fill="#e2e8f0" stroke="#334155" stroke-width="2" rx="8"/>
+  <text x="90" y="189" text-anchor="middle" fill="#0f172a" font-size="14" class="t-head">12V</text>
+  <text x="90" y="209" text-anchor="middle" fill="#475569" font-size="12" class="t-body">Battery</text>
+  <text x="120" y="149" fill="#dc2626" font-size="14" class="t-head">+</text>
+  <text x="120" y="250" fill="#0284c7" font-size="14" class="t-head">-</text>
 
-  <rect x="440" y="176" width="240" height="52" fill="#fee2e2" stroke="#dc2626" rx="6"/>
-  <text x="452" y="196" fill="#991b1b" font-family="sans-serif" font-size="12" font-weight="bold">Resistance (Ω) &amp; Continuity</text>
-  <text x="452" y="212" fill="#991b1b" font-family="sans-serif" font-size="11">ONLY on powered-OFF, isolated circuits</text>
+  <line x1="134" y1="170" x2="184" y2="170" stroke="#dc2626" stroke-width="3.5"/>
+  <rect x="184" y="154" width="76" height="32" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" rx="5"/>
+  <text x="222" y="175" text-anchor="middle" fill="#92400e" font-size="12" class="t-head">FUSE</text>
 
-  <text x="440" y="254" fill="#334155" font-family="sans-serif" font-size="11">Red probe → V/Ω jack · Black → COM</text>
-  <text x="440" y="272" fill="#334155" font-family="sans-serif" font-size="11">Check probe insulation before use</text>
+  <line x1="260" y1="170" x2="306" y2="170" stroke="#dc2626" stroke-width="3.5"/>
+  <rect x="306" y="154" width="84" height="32" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" rx="5"/>
+  <text x="348" y="175" text-anchor="middle" fill="#0c4a6e" font-size="12" class="t-head">SWITCH</text>
+
+  <line x1="390" y1="170" x2="438" y2="170" stroke="#dc2626" stroke-width="3.5"/>
+  <line x1="438" y1="170" x2="438" y2="188" stroke="#dc2626" stroke-width="3.5"/>
+  <circle cx="438" cy="208" r="21" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+  <text x="438" y="212" text-anchor="middle" fill="#854d0e" font-size="11" class="t-head">LAMP</text>
+
+  <line x1="438" y1="229" x2="438" y2="252" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="438" y1="252" x2="134" y2="252" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="134" y1="252" x2="134" y2="220" stroke="#1e293b" stroke-width="3.5"/>
+
+  <rect x="42" y="278" width="432" height="44" fill="#fee2e2" stroke="#fca5a5" rx="8"/>
+  <text x="258" y="305" text-anchor="middle" fill="#991b1b" font-size="12.5" class="t-head">Never bypass a blown fuse or fit a higher-ampere fuse!</text>
+
+  <!-- Right Card: Multimeter -->
+  <rect x="510" y="86" width="366" height="254" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" rx="10"/>
+  <text x="528" y="114" fill="#0f172a" font-size="15" class="t-head">Safe Multimeter Setup</text>
+
+  <rect x="528" y="132" width="330" height="58" fill="#d1fae5" stroke="#059669" stroke-width="1.5" rx="8"/>
+  <text x="544" y="156" fill="#065f46" font-size="13" class="t-head">DC Voltage Mode (V⎓)</text>
+  <text x="544" y="176" fill="#065f46" font-size="11.5" class="t-body">Measure in parallel on approved 12V circuits</text>
+
+  <rect x="528" y="204" width="330" height="64" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" rx="8"/>
+  <text x="544" y="228" fill="#991b1b" font-size="13" class="t-head">Resistance (Ω) &amp; Continuity</text>
+  <text x="544" y="248" fill="#991b1b" font-size="12" class="t-body">ONLY on powered-OFF, isolated parts/fuses</text>
+
+  <text x="528" y="294" fill="#334155" font-size="12" class="t-head">Probe Jacks: Red → V/Ω · Black → COM</text>
+  <text x="528" y="314" fill="#475569" font-size="12" class="t-body">Inspect lead insulation before every check</text>
 </svg>
