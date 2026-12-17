@@ -158,11 +158,30 @@ class SparkLIntegrationTests(unittest.TestCase):
         self.assertEqual(att_sheet["batch_summary"]["total_hours"], 5.5)
         self.assertGreaterEqual(len(att_sheet["audit_logs"]), 2)
 
-        # 6. Open a learning module & mark lesson completion
+        # 6. Open learning modules & verify 60h allocation (19h Learn, 31h Practise, 10h Prove), 22 lessons, and quizzes
         st, _, raw = self._req(opener, "GET", "/api/modules")
         self.assertEqual(st, 200)
         modules = json.loads(raw)["modules"]
-        self.assertEqual(sum(m["planned_hours"] for m in modules), 60)
+        self.assertEqual(len(modules), 6)
+        self.assertEqual(sum(m["planned_hours"] for m in modules), 60.0)
+        self.assertEqual(sum(m["learn_hours"] for m in modules), 19.0)
+        self.assertEqual(sum(m["practise_hours"] for m in modules), 31.0)
+        self.assertEqual(sum(m["prove_hours"] for m in modules), 10.0)
+        total_lessons = sum(len(m["lessons"]) for m in modules)
+        self.assertEqual(total_lessons, 22)
+        for m in modules:
+            self.assertGreaterEqual(len(m["quizzes"][0]["questions"]), 5)
+            self.assertEqual(m["quizzes"][0]["passing_score"], 70)
+            for l in m["lessons"]:
+                self.assertTrue(l["content"])
+                self.assertTrue(l["learning_outcomes"])
+                self.assertTrue(l["safety_notes"])
+                self.assertTrue(l["summary"])
+                self.assertGreater(len(l["procedures"]), 0)
+                if l["diagram_url"]:
+                    dst, dhdrs, _ = self._req(opener, "GET", l["diagram_url"])
+                    self.assertEqual(dst, 200)
+                    self.assertIn("image/svg+xml", dhdrs.get("Content-Type", ""))
         first_mod = modules[0]
         first_lesson_id = first_mod["lessons"][0]["id"]
         first_quiz = first_mod["quizzes"][0]
@@ -189,10 +208,17 @@ class SparkLIntegrationTests(unittest.TestCase):
         _, _, prof_raw = self._req(opener, "GET", f"/api/trainees/{trainee_pk}")
         self.assertEqual(json.loads(prof_raw)["pillars"]["competency"]["competent_tasks"], 0)
 
-        # 8 & 9. Open practical task & record two practice attempts (history preserved)
+        # 8 & 9. Open practical tasks (verify PT-01..PT-12, no duplicates) & record two practice attempts
         st, _, raw = self._req(opener, "GET", "/api/tasks")
         self.assertEqual(st, 200)
-        task = json.loads(raw)["tasks"][0]
+        tasks = json.loads(raw)["tasks"]
+        self.assertEqual(len(tasks), 12)
+        task_ids = [tk["task_id"] for tk in tasks]
+        self.assertEqual(task_ids, [f"PT-{i:02d}" for i in range(1, 13)])
+        for tk in tasks:
+            self.assertIsNotNone(tk["module_pk"])
+            self.assertGreaterEqual(len(tk["criteria"]), 9)
+        task = tasks[0]
         task_pk = task["id"]
 
         st, _, raw = self._req(opener, "POST", "/api/attempts", {

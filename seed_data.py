@@ -655,7 +655,7 @@ def seed_demo_data(force: bool = False) -> bool:
         demo_attempts = [
             # (trainee_idx, task_idx, trainer_idx, attempt_num, day_offset, dur, work, tools, obs, status)
             (0, 0, 0, 1, -4, 25, "Checked front & rear cold tyre pressures on commuter petrol scooter.", "Tyre gauge, air inflator", "Steady gauge placement, zero air leak.", "Competent"),
-            (0, 1, 0, 1, -2, 45, "Drained warm oil, inspected washer, refilled 10W-30 oil.", "17mm socket, drain pan, funnel, torque wrench", "Clean bay, verified dipstick level.", "Competent"),
+            (0, 1, 0, 1, -2, 45, "Inspected engine oil level via dipstick per model manual and checked filler seal.", "Manufacturer manual, clean lint-free rag, nitrile gloves, safety glasses", "Clean bay, verified dipstick level.", "Competent"),
             (1, 4, 1, 1, -3, 30, "Measured 12V auxiliary battery resting voltage and inspected terminals.", "Multimeter, insulated gloves, safety glasses", "Good multimeter setup and safe probe handling.", "Competent"),
             (1, 9, 1, 1, -1, 30, "Identified traction battery, BMS label, controller, hub motor & orange HV cables.", "Non-conductive pointer, safety glasses", "Accurate identification without touching HV connectors.", "Competent"),
             (2, 0, 0, 1, -3, 25, "Attempted tyre pressure measurement; forgot to confirm cold tyre status initially.", "Tyre pressure gauge", "Needed prompt to wear safety glasses before using air line.", "Reassessment required"),
@@ -817,4 +817,6 @@ def seed_demo_data(force: bool = False) -> bool:
                 ),
             )
 
+    from curriculum_data import sync_proposed_curriculum
+    sync_proposed_curriculum(force=True)
     return True

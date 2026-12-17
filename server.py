@@ -32,6 +32,7 @@ from config import (
     ensure_directories,
 )
 from db import db_transaction, get_connection, init_db, local_today_iso, utc_now_iso
+from curriculum_data import sync_proposed_curriculum
 from seed_data import clear_demo_data, has_any_demo_data, seed_demo_data
 from services import (
     NotFoundError,
@@ -220,6 +221,8 @@ class SparkLRequestHandler(BaseHTTPRequestHandler):
             ctype = "text/css; charset=utf-8"
         elif clean.endswith(".html"):
             ctype = "text/html; charset=utf-8"
+        elif clean.endswith(".svg"):
+            ctype = "image/svg+xml; charset=utf-8"
         self._send_bytes(200, target.read_bytes(), ctype or "application/octet-stream", cache_control="no-cache")
 
     def do_GET(self) -> None:
@@ -345,7 +348,8 @@ class SparkLRequestHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/tasks":
-                self._send_json(200, {"tasks": list_practical_tasks(vehicle_type=q("vehicle_type"), status=q("status"))})
+                m_pk = int(q("module_pk")) if q("module_pk").isdigit() else None
+                self._send_json(200, {"tasks": list_practical_tasks(vehicle_type=q("vehicle_type"), status=q("status"), module_pk=m_pk)})
                 return
 
             if path == "/api/attempts":
@@ -961,6 +965,7 @@ def bootstrap_application() -> None:
     init_db()
     ensure_default_admin()
     seed_demo_data(force=False)
+    sync_proposed_curriculum(force=False)
 
 
 def run_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:

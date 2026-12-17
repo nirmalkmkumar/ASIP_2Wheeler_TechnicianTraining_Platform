@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="SparkL Learn Practise Prove and Routine Inspection Flow">
+  <rect width="720" height="300" fill="#f8fafc" rx="12"/>
+  <rect x="16" y="16" width="688" height="44" fill="#0f172a" rx="8"/>
+  <text x="32" y="44" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="bold">MOD-05: Supervised Routine Inspection &amp; Symptom-to-Check Flow</text>
+
+  <rect x="24" y="82" width="152" height="110" fill="#e0f2fe" stroke="#0284c7" rx="8"/>
+  <text x="100" y="108" text-anchor="middle" fill="#0c4a6e" font-family="sans-serif" font-size="13" font-weight="bold">1. Intake &amp; Stand</text>
+  <text x="36" y="130" fill="#0369a1" font-family="sans-serif" font-size="11">• Read job card</text>
+  <text x="36" y="148" fill="#0369a1" font-family="sans-serif" font-size="11">• Secure on stand</text>
+  <text x="36" y="166" fill="#0369a1" font-family="sans-serif" font-size="11">• Wear PPE</text>
+
+  <text x="184" y="142" fill="#475569" font-family="sans-serif" font-size="20" font-weight="bold">→</text>
+
+  <rect x="200" y="82" width="152" height="110" fill="#ccfbf1" stroke="#0f766e" rx="8"/>
+  <text x="276" y="108" text-anchor="middle" fill="#115e59" font-family="sans-serif" font-size="13" font-weight="bold">2. Visual Checks</text>
+  <text x="212" y="130" fill="#0f766e" font-family="sans-serif" font-size="11">• Controls &amp; lights</text>
+  <text x="212" y="148" fill="#0f766e" font-family="sans-serif" font-size="11">• Tyres, brakes, leaks</text>
+  <text x="212" y="166" fill="#0f766e" font-family="sans-serif" font-size="11">• Loose fasteners</text>
+
+  <text x="360" y="142" fill="#475569" font-family="sans-serif" font-size="20" font-weight="bold">→</text>
+
+  <rect x="376" y="82" width="152" height="110" fill="#fef3c7" stroke="#d97706" rx="8"/>
+  <text x="452" y="108" text-anchor="middle" fill="#92400e" font-family="sans-serif" font-size="13" font-weight="bold">3. Safe Checks</text>
+  <text x="388" y="130" fill="#92400e" font-family="sans-serif" font-size="11">• Symptom vs cause</text>
+  <text x="388" y="148" fill="#92400e" font-family="sans-serif" font-size="11">• Interlocks &amp; fuses</text>
+  <text x="388" y="166" fill="#92400e" font-family="sans-serif" font-size="11">• Trainer present</text>
+
+  <text x="536" y="142" fill="#475569" font-family="sans-serif" font-size="20" font-weight="bold">→</text>
+
+  <rect x="552" y="82" width="144" height="110" fill="#d1fae5" stroke="#059669" rx="8"/>
+  <text x="624" y="108" text-anchor="middle" fill="#065f46" font-family="sans-serif" font-size="13" font-weight="bold">4. Log &amp; Verify</text>
+  <text x="564" y="130" fill="#065f46" font-family="sans-serif" font-size="11">• Record findings</text>
+  <text x="564" y="148" fill="#065f46" font-family="sans-serif" font-size="11">• Escalate faults</text>
+  <text x="564" y="166" fill="#065f46" font-family="sans-serif" font-size="11">• Trainer sign-off</text>
+
+  <rect x="24" y="212" width="672" height="68" fill="#ffffff" stroke="#cbd5e1" rx="8"/>
+  <text x="40" y="236" fill="#0f172a" font-family="sans-serif" font-size="13" font-weight="bold">SparkL 3-Stage Training Model (60 Hours Total):</text>
+  <text x="40" y="258" fill="#0284c7" font-family="sans-serif" font-size="12" font-weight="bold">LEARN (19h): Lessons + Diagrams + Quizzes</text>
+  <text x="315" y="258" fill="#0f766e" font-family="sans-serif" font-size="12" font-weight="bold">PRACTISE (31h): Supervised Bays</text>
+  <text x="545" y="258" fill="#059669" font-family="sans-serif" font-size="12" font-weight="bold">PROVE (10h): Checklists</text>
+</svg>

@@ -211,8 +211,20 @@
           <input name="title" type="text" required value="${S.esc(m.title || "")}" />
         </div>
         <div class="field">
-          <label>Planned Duration (Hours) *</label>
+          <label>Total Planned Hours *</label>
           <input name="planned_hours" type="number" step="0.5" min="0" required value="${S.esc(m.planned_hours ?? 6)}" />
+        </div>
+        <div class="field">
+          <label>Learn Hours</label>
+          <input name="learn_hours" type="number" step="0.5" min="0" value="${S.esc(m.learn_hours ?? 2)}" />
+        </div>
+        <div class="field">
+          <label>Practise Hours</label>
+          <input name="practise_hours" type="number" step="0.5" min="0" value="${S.esc(m.practise_hours ?? 3)}" />
+        </div>
+        <div class="field">
+          <label>Prove Hours</label>
+          <input name="prove_hours" type="number" step="0.5" min="0" value="${S.esc(m.prove_hours ?? 1)}" />
         </div>
         <div class="field full">
           <label>Description</label>
@@ -230,6 +242,10 @@
           <label>Safety Notes</label>
           <textarea name="safety_notes">${S.esc(m.safety_notes || "")}</textarea>
         </div>
+        <div class="field full">
+          <label>Safety Restrictions / Boundaries</label>
+          <textarea name="safety_restrictions">${S.esc(m.safety_restrictions || "")}</textarea>
+        </div>
         <div id="mod-err" class="alert alert-danger full hidden"></div>
         <div class="full row-wrap" style="justify-content:flex-end;">
           <button type="button" class="btn btn-secondary" onclick="SparkL.closeModal()">Cancel</button>
@@ -241,6 +257,9 @@
           e.preventDefault();
           const payload = Object.fromEntries(new FormData(e.target).entries());
           payload.planned_hours = Number(payload.planned_hours);
+          payload.learn_hours = Number(payload.learn_hours || 0);
+          payload.practise_hours = Number(payload.practise_hours || 0);
+          payload.prove_hours = Number(payload.prove_hours || 0);
           try {
             if (mod) await S.api(`/api/modules/${mod.id}`, { method: "PUT", body: payload });
             else await S.api("/api/modules", { method: "POST", body: payload });
@@ -253,7 +272,8 @@
             errEl.classList.remove("hidden");
           }
         });
-      }
+      },
+      true
     );
   };
 
@@ -272,12 +292,32 @@
           <input name="duration_minutes" type="number" min="5" required value="${S.esc(l.duration_minutes || 45)}" />
         </div>
         <div class="field full">
-          <label>Lesson Content *</label>
+          <label>Learning Outcomes</label>
+          <textarea name="learning_outcomes">${S.esc(l.learning_outcomes || "")}</textarea>
+        </div>
+        <div class="field full">
+          <label>Detailed Explanation *</label>
           <textarea name="content" style="min-height:110px;">${S.esc(l.content || "")}</textarea>
+        </div>
+        <div class="field full">
+          <label>Numbered Procedure Steps (one step per line)</label>
+          <textarea name="procedures" style="min-height:90px;">${S.esc((l.procedures || []).join("\n"))}</textarea>
+        </div>
+        <div class="field">
+          <label>Workshop Examples</label>
+          <textarea name="examples">${S.esc(l.examples || "")}</textarea>
+        </div>
+        <div class="field">
+          <label>Common Mistakes</label>
+          <textarea name="common_mistakes">${S.esc(l.common_mistakes || "")}</textarea>
+        </div>
+        <div class="field full">
+          <label>Lesson Summary</label>
+          <textarea name="summary">${S.esc(l.summary || "")}</textarea>
         </div>
         <div class="field">
           <label>Diagram / Image URL (or upload below)</label>
-          <input id="lesson-diag-url" name="diagram_url" type="text" value="${S.esc(l.diagram_url || "")}" placeholder="https://... or /api/lessons/diagram/..." />
+          <input id="lesson-diag-url" name="diagram_url" type="text" value="${S.esc(l.diagram_url || "")}" placeholder="/static/diagrams/... or /api/lessons/diagram/..." />
         </div>
         <div class="field">
           <label>Reference Video URL (Optional)</label>
@@ -318,7 +358,8 @@
             S.toast(err.message, "error");
           }
         });
-      }
+      },
+      true
     );
   };
 
@@ -555,12 +596,16 @@
       S.api("/api/trainees"),
     ]);
     const totalHours = modules.reduce((acc, m) => acc + Number(m.planned_hours || 0), 0);
+    const learnHours = modules.reduce((acc, m) => acc + Number(m.learn_hours || 0), 0);
+    const practiseHours = modules.reduce((acc, m) => acc + Number(m.practise_hours || 0), 0);
+    const proveHours = modules.reduce((acc, m) => acc + Number(m.prove_hours || 0), 0);
     const activeModId = S.state.selectedModuleId || modules[0]?.id;
     const mod = modules.find((m) => m.id === activeModId) || modules[0];
 
     root.innerHTML = `
       <div class="alert alert-info">
-        <strong>Proposed Starting Curriculum (${totalHours} Planned Hours):</strong> This is an editable starting syllabus, not an approved final syllabus or independent certification. Digital lessons support—never replace—supervised physical workshop training.
+        <strong>Proposed ${totalHours}-Hour Starting Curriculum (Learn: ${learnHours}h · Practise: ${practiseHours}h · Prove: ${proveHours}h):</strong>
+        Adapted from ASDC and DGT/Bharat Skills technical references as an introductory programme. Digital lessons support—never replace—supervised workshop training, and all content remains proposed until reviewed by SparkL and Atria faculty.
       </div>
 
       <div class="card">
@@ -590,7 +635,8 @@
             <div>
               <div class="row-wrap">
                 <h2 style="font-size:1.2rem;">${S.esc(mod.module_code)}: ${S.esc(mod.title)}</h2>
-                <span class="badge badge-info">${mod.planned_hours} Hours</span>
+                <span class="badge badge-info">${mod.planned_hours} Hours Total</span>
+                <span class="badge badge-neutral">Learn ${mod.learn_hours || 0}h · Practise ${mod.practise_hours || 0}h · Prove ${mod.prove_hours || 0}h</span>
                 ${S.demoBadge(mod.is_demo)}
               </div>
               <p style="color:var(--text-secondary);margin-top:6px;">${S.esc(mod.description)}</p>
@@ -600,7 +646,7 @@
 
           <div class="grid grid-2">
             <div>
-              <strong>Learning Objectives:</strong>
+              <strong>Learning Outcomes:</strong>
               <p style="font-size:0.9rem;color:var(--text-secondary);margin-top:4px;">${S.esc(mod.learning_objectives || "-")}</p>
             </div>
             <div>
@@ -611,24 +657,52 @@
             </div>
           </div>
 
+          ${
+            (mod.practical_activities && mod.practical_activities.length) || (mod.assessment_evidence && mod.assessment_evidence.length)
+              ? `<div class="grid grid-2">
+                  <div style="border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg-muted);">
+                    <strong>Stage 2 — Practise (Workshop Activities):</strong>
+                    <ul style="margin:6px 0 0 18px;padding:0;font-size:0.87rem;color:var(--text-secondary);">
+                      ${(mod.practical_activities || []).map((pa) => `<li>${S.esc(pa)}</li>`).join("")}
+                    </ul>
+                  </div>
+                  <div style="border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg-muted);">
+                    <strong>Stage 3 — Prove (Assessment Evidence):</strong>
+                    <ul style="margin:6px 0 0 18px;padding:0;font-size:0.87rem;color:var(--text-secondary);">
+                      ${(mod.assessment_evidence || []).map((ae) => `<li>${S.esc(ae)}</li>`).join("")}
+                    </ul>
+                  </div>
+                </div>`
+              : ""
+          }
+
           ${mod.safety_notes ? `<div class="alert alert-warning"><strong>Module Safety Notes:</strong> ${S.esc(mod.safety_notes)}</div>` : ""}
+          ${mod.safety_restrictions ? `<div class="alert alert-danger">${S.esc(mod.safety_restrictions)}</div>` : ""}
+
+          <div class="row-wrap" style="padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:#f0f9ff;justify-content:space-between;">
+            <span style="font-size:0.88rem;"><strong>Learn → Practise → Prove Flow:</strong> Complete lessons &amp; quiz, then practise under supervision.</span>
+            <div class="row-wrap">
+              <button class="btn btn-secondary btn-sm" onclick="SparkL.state.taskModuleFilter='${mod.id}';SparkL.navigate('tasks')">Step 2: Module Practical Tasks →</button>
+              <button class="btn btn-secondary btn-sm" onclick="SparkL.navigate('assessments')">Step 3: Competency Assessment →</button>
+            </div>
+          </div>
 
           <div class="card-header" style="margin-top:6px;margin-bottom:0;">
-            <h3 class="card-title">Lessons (${mod.lessons.length})</h3>
+            <h3 class="card-title">Stage 1: Digital Lessons (${mod.lessons.length})</h3>
             <button class="btn btn-primary btn-sm" id="add-lesson-btn">+ Add Lesson</button>
           </div>
 
-          <div class="stack-sm">
+          <div class="stack-md">
             ${
               mod.lessons.length
                 ? mod.lessons
                     .map(
                       (l, idx) => `
-                  <div style="border:1px solid var(--border);border-radius:8px;padding:14px;">
-                    <div class="row-wrap" style="justify-content:space-between;">
+                  <div style="border:1px solid var(--border);border-radius:10px;padding:16px;background:#fff;">
+                    <div class="row-wrap" style="justify-content:space-between;margin-bottom:8px;">
                       <div>
-                        <strong>${idx + 1}. ${S.esc(l.title)}</strong>
-                        <span class="badge badge-neutral" style="margin-left:6px;">${l.duration_minutes} min</span>
+                        <strong style="font-size:1.02rem;">Lesson ${idx + 1}: ${S.esc(l.title)}</strong>
+                        <span class="badge badge-neutral" style="margin-left:6px;">${l.duration_minutes} min digital instruction</span>
                       </div>
                       <div class="row-wrap">
                         <span class="badge badge-success">${l.completions.length} trainee(s) completed</span>
@@ -636,10 +710,64 @@
                         <button class="btn btn-secondary btn-sm" data-edit-lesson="${l.id}">Edit</button>
                       </div>
                     </div>
-                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-top:8px;">${S.esc(l.content)}</p>
-                    ${l.safety_notes ? `<div style="font-size:0.84rem;color:#92400e;margin-top:6px;"><strong>Safety:</strong> ${S.esc(l.safety_notes)}</div>` : ""}
-                    ${l.diagram_url ? `<div style="margin-top:8px;"><img src="${S.esc(l.diagram_url)}" alt="Lesson diagram" style="max-height:180px;max-width:100%;border-radius:6px;border:1px solid var(--border);" onerror="this.style.display='none'" /></div>` : ""}
-                    ${l.diagram_url || l.video_url ? `<div class="row-wrap" style="margin-top:8px;font-size:0.84rem;">${l.diagram_url ? `<a href="${S.esc(l.diagram_url)}" target="_blank">Open Diagram ↗</a>` : ""}${l.video_url ? `<a href="${S.esc(l.video_url)}" target="_blank">Reference Video ↗</a>` : ""}</div>` : ""}
+
+                    ${l.learning_outcomes ? `<div style="font-size:0.88rem;margin-bottom:8px;"><strong>Learning Outcomes:</strong> <span style="color:var(--text-secondary)">${S.esc(l.learning_outcomes)}</span></div>` : ""}
+
+                    <div style="font-size:0.92rem;color:var(--text-main);white-space:pre-line;line-height:1.55;">${S.esc(l.content)}</div>
+
+                    ${l.diagram_url ? `<div style="margin-top:12px;"><img src="${S.esc(l.diagram_url)}" alt="${S.esc(l.title)} diagram" style="max-height:300px;max-width:100%;border-radius:8px;border:1px solid var(--border);background:#f8fafc;" onerror="this.style.display='none'" /></div>` : ""}
+
+                    ${
+                      l.procedures && l.procedures.length
+                        ? `<div style="margin-top:12px;padding:10px 14px;background:var(--bg-muted);border-radius:8px;border:1px solid var(--border);">
+                            <strong style="font-size:0.88rem;">Numbered Procedure:</strong>
+                            <ol style="margin:6px 0 0 18px;padding:0;font-size:0.88rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:4px;">
+                              ${l.procedures.map((st) => `<li>${S.esc(st)}</li>`).join("")}
+                            </ol>
+                          </div>`
+                        : ""
+                    }
+
+                    ${
+                      l.examples || l.common_mistakes
+                        ? `<div class="grid grid-2" style="margin-top:10px;font-size:0.87rem;">
+                            ${l.examples ? `<div style="padding:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;"><strong>Workshop Example:</strong><br>${S.esc(l.examples)}</div>` : ""}
+                            ${l.common_mistakes ? `<div style="padding:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;"><strong>Common Mistakes to Avoid:</strong><br>${S.esc(l.common_mistakes)}</div>` : ""}
+                          </div>`
+                        : ""
+                    }
+
+                    ${l.safety_notes ? `<div style="font-size:0.85rem;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 12px;margin-top:10px;"><strong>Safety Note:</strong> ${S.esc(l.safety_notes)}</div>` : ""}
+                    ${l.summary ? `<div style="font-size:0.87rem;color:var(--text-secondary);margin-top:8px;"><strong>Summary:</strong> ${S.esc(l.summary)}</div>` : ""}
+
+                    ${
+                      l.knowledge_checks && l.knowledge_checks.length
+                        ? `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                            <strong style="font-size:0.86rem;">Quick Self-Check (Learn Stage):</strong>
+                            <div class="stack-sm" style="margin-top:6px;">
+                              ${l.knowledge_checks
+                                .map(
+                                  (kc, kIdx) => `
+                                <div style="font-size:0.85rem;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-muted);" data-kc-box>
+                                  <div style="font-weight:600;margin-bottom:4px;">${kIdx + 1}. ${S.esc(kc.q)}</div>
+                                  <div class="row-wrap" style="gap:6px;">
+                                    ${(kc.options || [])
+                                      .map(
+                                        (opt) =>
+                                          `<button type="button" class="btn btn-secondary btn-sm kc-opt-btn" data-correct="${S.esc(kc.answer)}" data-val="${S.esc(opt)}">${S.esc(opt)}</button>`
+                                      )
+                                      .join("")}
+                                  </div>
+                                  <div class="kc-feedback" style="font-size:0.82rem;margin-top:4px;font-weight:600;"></div>
+                                </div>`
+                                )
+                                .join("")}
+                            </div>
+                          </div>`
+                        : ""
+                    }
+
+                    ${l.diagram_url || l.video_url ? `<div class="row-wrap" style="margin-top:8px;font-size:0.84rem;">${l.diagram_url ? `<a href="${S.esc(l.diagram_url)}" target="_blank">Open Diagram Full-Size ↗</a>` : ""}${l.video_url ? `<a href="${S.esc(l.video_url)}" target="_blank">Reference Video ↗</a>` : ""}</div>` : ""}
                   </div>`
                     )
                     .join("")
@@ -676,6 +804,18 @@
           : '<div class="empty-state">No modules created yet.</div>'
       }
     `;
+
+    root.querySelectorAll(".kc-opt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const box = btn.closest("[data-kc-box]");
+        const fb = box.querySelector(".kc-feedback");
+        const isCorrect = btn.dataset.val === btn.dataset.correct;
+        fb.style.color = isCorrect ? "var(--success)" : "var(--danger)";
+        fb.textContent = isCorrect
+          ? "✓ Correct! Note: Quick checks support learning only — take the module quiz & supervised practical task."
+          : `✗ Not quite — expected: "${btn.dataset.correct}".`;
+      });
+    });
 
     root.querySelector("#add-module-btn").addEventListener("click", () => S.openModuleModal());
     if (mod) {
@@ -880,8 +1020,9 @@
     );
   };
 
-  S.openTaskFormModal = function (existing = null) {
+  S.openTaskFormModal = async function (existing = null) {
     const t = existing || {};
+    const { modules } = await S.api("/api/modules");
     const initialCriteria = (t.criteria && t.criteria.length)
       ? t.criteria.map((c) => ({
           criterion_text: c.criterion_text,
@@ -889,13 +1030,16 @@
           is_mandatory: Boolean(c.is_mandatory),
         }))
       : [
-          { criterion_text: "Maintains workshop safety & wears required PPE", is_safety_critical: true, is_mandatory: true },
-          { criterion_text: "Correctly identifies components", is_safety_critical: false, is_mandatory: true },
-          { criterion_text: "Selects suitable tools", is_safety_critical: false, is_mandatory: true },
-          { criterion_text: "Uses tools correctly without damage", is_safety_critical: false, is_mandatory: true },
-          { criterion_text: "Follows the correct step-by-step procedure", is_safety_critical: false, is_mandatory: true },
-          { criterion_text: "Completes the task accurately", is_safety_critical: false, is_mandatory: true },
-          { criterion_text: "Explains findings clearly (optional)", is_safety_critical: false, is_mandatory: false },
+          { criterion_text: "Wears required PPE and follows workshop safety rules", is_safety_critical: true, is_mandatory: true },
+          { criterion_text: "Follows task-specific safety precautions and supervision boundaries", is_safety_critical: true, is_mandatory: true },
+          { criterion_text: "Correctly identifies components or hazards", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Selects appropriate tools and equipment", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Handles tools and instruments correctly without damage", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Follows the step-by-step procedure accurately", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Completes the task accurately against vehicle manual or checklist", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Maintains workstation housekeeping and returns tools", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Follows trainer instructions and reports findings clearly", is_safety_critical: false, is_mandatory: true },
+          { criterion_text: "Explains reasoning or customer summary clearly (optional)", is_safety_critical: false, is_mandatory: false },
         ];
 
     S.openModal(
@@ -903,6 +1047,13 @@
       `
       <form id="task-form" class="form-grid">
         <div class="field"><label>Task Title *</label><input name="title" type="text" required value="${S.esc(t.title || "")}" /></div>
+        <div class="field">
+          <label>Associated Module</label>
+          <select name="module_pk">
+            <option value="">-- General / Unassigned --</option>
+            ${modules.map((m) => `<option value="${m.id}" ${Number(t.module_pk) === m.id ? "selected" : ""}>${S.esc(m.module_code)} · ${S.esc(m.title)}</option>`).join("")}
+          </select>
+        </div>
         <div class="field"><label>Category *</label><input name="category" type="text" required value="${S.esc(t.category || "General Servicing")}" /></div>
         <div class="field">
           <label>Vehicle Type *</label>
@@ -932,6 +1083,8 @@
         <div class="field full"><label>Required Prior Knowledge</label><input name="required_prior_knowledge" type="text" value="${S.esc(t.required_prior_knowledge || "")}" /></div>
         <div class="field full"><label>Step-by-step Instructions (one step per line)</label><textarea name="steps" style="min-height:100px;">${S.esc((t.steps || []).join("\n"))}</textarea></div>
         <div class="field full"><label>Expected Outcome</label><input name="expected_outcome" type="text" value="${S.esc(t.expected_outcome || "")}" /></div>
+        <div class="field full"><label>Simulation Note (if workshop equipment is unavailable)</label><input name="simulation_note" type="text" value="${S.esc(t.simulation_note || "")}" /></div>
+        <div class="field full"><label>Evidence &amp; Trainer Remarks Guidance</label><input name="evidence_remarks_guidance" type="text" value="${S.esc(t.evidence_remarks_guidance || "")}" /></div>
         <div class="field full">
           <div class="row-wrap" style="justify-content:space-between;margin-bottom:6px;">
             <label>Assessment Checklist Criteria</label>
@@ -1023,9 +1176,14 @@
   pages.tasks = async function (root) {
     root.innerHTML = S.renderLoading("Loading practical task library...");
     let vFilter = S.state.taskVehicleFilter || "";
-    const [{ tasks }, { attempts }] = await Promise.all([
-      S.api(`/api/tasks${vFilter ? `?vehicle_type=${encodeURIComponent(vFilter)}` : ""}`),
+    let mFilter = S.state.taskModuleFilter || "";
+    const qs = new URLSearchParams();
+    if (vFilter) qs.set("vehicle_type", vFilter);
+    if (mFilter) qs.set("module_pk", mFilter);
+    const [{ tasks }, { attempts }, { modules }] = await Promise.all([
+      S.api(`/api/tasks${qs.toString() ? `?${qs.toString()}` : ""}`),
       S.api("/api/attempts"),
+      S.api("/api/modules"),
     ]);
     const selectedTask = tasks.find((t) => t.id === S.state.selectedTaskId) || tasks[0];
 
@@ -1033,6 +1191,13 @@
       <div class="card">
         <div class="toolbar">
           <div class="filters-row">
+            <div class="field">
+              <label>Module Association</label>
+              <select id="task-mfilter">
+                <option value="">All Modules</option>
+                ${modules.map((m) => `<option value="${m.id}" ${String(mFilter) === String(m.id) ? "selected" : ""}>${S.esc(m.module_code)} · ${S.esc(m.title)}</option>`).join("")}
+              </select>
+            </div>
             <div class="field">
               <label>Vehicle Type</label>
               <select id="task-vfilter">
@@ -1051,7 +1216,7 @@
       </div>
 
       <div class="grid grid-2" style="grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.5fr);">
-        <div class="card stack-sm" style="max-height:700px;overflow-y:auto;">
+        <div class="card stack-sm" style="max-height:740px;overflow-y:auto;">
           <h3 class="card-title">Task Library (${tasks.length})</h3>
           ${tasks
             .map(
@@ -1063,7 +1228,7 @@
                 ${S.statusBadge(tk.vehicle_type)}
               </div>
               <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;">
-                ${S.esc(tk.difficulty_level)} · ${tk.estimated_duration_minutes}m · ${tk.attempts_count} attempt(s)
+                ${tk.module_code ? `${S.esc(tk.module_code)} · ` : ""}${S.esc(tk.difficulty_level)} · ${tk.estimated_duration_minutes}m · ${tk.attempts_count} attempt(s)
               </div>
             </div>`
             )
@@ -1078,6 +1243,7 @@
                 <div>
                   <div class="row-wrap">
                     <h2 style="font-size:1.18rem;">${S.esc(selectedTask.task_id)}: ${S.esc(selectedTask.title)}</h2>
+                    ${selectedTask.module_code ? `<span class="badge badge-info">${S.esc(selectedTask.module_code)}</span>` : ""}
                     ${S.statusBadge(selectedTask.vehicle_type)}
                     ${S.statusBadge(selectedTask.status)}
                     ${S.demoBadge(selectedTask.is_demo)}
@@ -1097,7 +1263,10 @@
                 <strong>Safety Precautions:</strong> ${S.esc(selectedTask.safety_precautions)}
               </div>
 
+              ${selectedTask.simulation_note ? `<div class="alert alert-info"><strong>Workshop Equipment / Simulation Note:</strong> ${S.esc(selectedTask.simulation_note)}</div>` : ""}
+
               <p style="font-size:0.92rem;">${S.esc(selectedTask.description)}</p>
+              <div style="font-size:0.88rem;"><strong>Learning Objective:</strong> ${S.esc(selectedTask.learning_objectives)}</div>
               <div style="font-size:0.88rem;"><strong>Tools &amp; Equipment:</strong> ${S.esc(selectedTask.tools_equipment)}</div>
               <div style="font-size:0.88rem;"><strong>Required Prior Knowledge:</strong> ${S.esc(selectedTask.required_prior_knowledge)}</div>
 
@@ -1107,6 +1276,9 @@
                   ${selectedTask.steps.map((st) => `<li>${S.esc(st)}</li>`).join("")}
                 </ol>
               </div>
+
+              <div style="font-size:0.88rem;"><strong>Expected Result:</strong> ${S.esc(selectedTask.expected_outcome)}</div>
+              ${selectedTask.evidence_remarks_guidance ? `<div style="font-size:0.88rem;"><strong>Evidence &amp; Trainer Remarks Guidance:</strong> ${S.esc(selectedTask.evidence_remarks_guidance)}</div>` : ""}
 
               <div>
                 <h4 style="font-size:0.95rem;margin-bottom:6px;">Assessment Checklist Criteria</h4>
@@ -1165,6 +1337,10 @@
       </div>
     `;
 
+    root.querySelector("#task-mfilter").addEventListener("change", (e) => {
+      S.state.taskModuleFilter = e.target.value;
+      S.renderCurrentPage();
+    });
     root.querySelector("#task-vfilter").addEventListener("change", (e) => {
       S.state.taskVehicleFilter = e.target.value;
       S.renderCurrentPage();

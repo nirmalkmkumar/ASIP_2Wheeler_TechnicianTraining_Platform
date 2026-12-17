@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="Job Card and Service Documentation Workflow">
+  <rect width="720" height="300" fill="#f8fafc" rx="12"/>
+  <rect x="16" y="16" width="688" height="44" fill="#0f172a" rx="8"/>
+  <text x="32" y="44" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="bold">MOD-06: Job Card Documentation &amp; Workplace Communication</text>
+
+  <rect x="24" y="80" width="212" height="196" fill="#ffffff" stroke="#0284c7" rx="8"/>
+  <text x="38" y="106" fill="#0284c7" font-family="sans-serif" font-size="13" font-weight="bold">1. Intake &amp; Listening</text>
+  <text x="38" y="132" fill="#334155" font-family="sans-serif" font-size="11">• Greet politely</text>
+  <text x="38" y="152" fill="#334155" font-family="sans-serif" font-size="11">• Ask clear symptom questions</text>
+  <text x="38" y="172" fill="#334155" font-family="sans-serif" font-size="11">• Record fictional/masked ID</text>
+  <text x="38" y="192" fill="#334155" font-family="sans-serif" font-size="11">• Never guess root causes</text>
+  <text x="38" y="212" fill="#334155" font-family="sans-serif" font-size="11">• Protect customer privacy</text>
+
+  <rect x="254" y="80" width="212" height="196" fill="#ffffff" stroke="#0f766e" rx="8"/>
+  <text x="268" y="106" fill="#0f766e" font-family="sans-serif" font-size="13" font-weight="bold">2. Job Card Accuracy</text>
+  <text x="268" y="132" fill="#334155" font-family="sans-serif" font-size="11">• Vehicle type &amp; complaint</text>
+  <text x="268" y="152" fill="#334155" font-family="sans-serif" font-size="11">• Inspection findings</text>
+  <text x="268" y="172" fill="#334155" font-family="sans-serif" font-size="11">• Work performed &amp; parts</text>
+  <text x="268" y="192" fill="#334155" font-family="sans-serif" font-size="11">• Clear technician remarks</text>
+  <text x="268" y="212" fill="#334155" font-family="sans-serif" font-size="11">• Supervisor sign-off box</text>
+
+  <rect x="484" y="80" width="212" height="196" fill="#ffffff" stroke="#059669" rx="8"/>
+  <text x="498" y="106" fill="#059669" font-family="sans-serif" font-size="13" font-weight="bold">3. Digital &amp; Status Reporting</text>
+  <text x="498" y="132" fill="#334155" font-family="sans-serif" font-size="11">• Spreadsheet service log</text>
+  <text x="498" y="152" fill="#334155" font-family="sans-serif" font-size="11">• Simple totals &amp; checks</text>
+  <text x="498" y="172" fill="#334155" font-family="sans-serif" font-size="11">• Short task presentation</text>
+  <text x="498" y="192" fill="#334155" font-family="sans-serif" font-size="11">• Polite escalation email</text>
+  <text x="498" y="212" fill="#334155" font-family="sans-serif" font-size="11">• Simple jargon-free words</text>
+</svg>

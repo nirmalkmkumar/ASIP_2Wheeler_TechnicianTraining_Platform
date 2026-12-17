@@ -200,12 +200,20 @@ def get_dashboard_data() -> dict[str, Any]:
         # Module progress
         modules = conn.execute(
             """
-            SELECT id, module_code, title, planned_hours, is_demo
+            SELECT id, module_code, title, planned_hours, learn_hours, practise_hours, prove_hours, is_demo
             FROM modules WHERE is_archived = 0 ORDER BY sort_order, id
             """
         ).fetchall()
         module_progress = []
+        total_learn_h = 0.0
+        total_practise_h = 0.0
+        total_prove_h = 0.0
+        total_planned_h = 0.0
         for m in modules:
+            total_planned_h += float(m["planned_hours"] or 0)
+            total_learn_h += float(m["learn_hours"] or 0)
+            total_practise_h += float(m["practise_hours"] or 0)
+            total_prove_h += float(m["prove_hours"] or 0)
             total_lessons = conn.execute(
                 "SELECT COUNT(*) AS c FROM lessons WHERE module_pk = ?", (m["id"],)
             ).fetchone()["c"]
@@ -229,6 +237,9 @@ def get_dashboard_data() -> dict[str, Any]:
                     "module_code": m["module_code"],
                     "title": m["title"],
                     "planned_hours": m["planned_hours"],
+                    "learn_hours": m["learn_hours"],
+                    "practise_hours": m["practise_hours"],
+                    "prove_hours": m["prove_hours"],
                     "total_lessons": total_lessons,
                     "completions_count": completions,
                     "completion_percentage": pct,
@@ -362,6 +373,12 @@ def get_dashboard_data() -> dict[str, Any]:
             "recent_attendance": recent_attendance,
             "pending_assessments": pending_assessments,
             "module_progress": module_progress,
+            "curriculum_stage_summary": {
+                "total_hours": round(total_planned_h, 1),
+                "learn_hours": round(total_learn_h, 1),
+                "practise_hours": round(total_practise_h, 1),
+                "prove_hours": round(total_prove_h, 1),
+            },
             "competency_distribution": competency_distribution,
             "recent_practical_activity": recent_practical_activity,
             "alerts": alerts,
@@ -1438,6 +1455,8 @@ def list_modules(include_archived: bool = False) -> list[dict[str, Any]]:
         for r in rows:
             m = dict(r)
             m["topics"] = json.loads(m.get("topics_json") or "[]")
+            m["practical_activities"] = json.loads(m.get("practical_activities_json") or "[]")
+            m["assessment_evidence"] = json.loads(m.get("assessment_evidence_json") or "[]")
             lessons = [
                 dict(l)
                 for l in conn.execute(
@@ -1446,6 +1465,8 @@ def list_modules(include_archived: bool = False) -> list[dict[str, Any]]:
                 ).fetchall()
             ]
             for l in lessons:
+                l["procedures"] = json.loads(l.get("procedures_json") or "[]")
+                l["knowledge_checks"] = json.loads(l.get("knowledge_checks_json") or "[]")
                 l["completions"] = [
                     dict(c)
                     for c in conn.execute(
@@ -1503,6 +1524,10 @@ def create_or_update_module(data: dict[str, Any], module_pk: Optional[int] = Non
     elif not isinstance(topics, list):
         topics = []
 
+    learn_hours = float(data.get("learn_hours", 0) or 0)
+    practise_hours = float(data.get("practise_hours", 0) or 0)
+    prove_hours = float(data.get("prove_hours", 0) or 0)
+
     now = utc_now_iso()
     with db_transaction() as conn:
         if module_pk is None:
@@ -1512,14 +1537,17 @@ def create_or_update_module(data: dict[str, Any], module_pk: Optional[int] = Non
                 """
                 INSERT INTO modules (
                     module_code, title, description, learning_objectives, planned_hours,
-                    topics_json, safety_notes, sort_order, is_proposed_curriculum,
+                    learn_hours, practise_hours, prove_hours,
+                    topics_json, safety_notes, safety_restrictions, sort_order, is_proposed_curriculum,
                     is_archived, is_demo, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?)
                 """,
                 (
                     code, title, (data.get("description") or "").strip(),
                     (data.get("learning_objectives") or "").strip(), planned_hours,
+                    learn_hours, practise_hours, prove_hours,
                     json.dumps(topics), (data.get("safety_notes") or "").strip(),
+                    (data.get("safety_restrictions") or "").strip(),
                     sort_order, now, now,
                 ),
             )
@@ -1532,7 +1560,9 @@ def create_or_update_module(data: dict[str, Any], module_pk: Optional[int] = Non
                 """
                 UPDATE modules SET
                     title = ?, description = ?, learning_objectives = ?, planned_hours = ?,
-                    topics_json = ?, safety_notes = ?, sort_order = ?, is_archived = ?, updated_at = ?
+                    learn_hours = ?, practise_hours = ?, prove_hours = ?,
+                    topics_json = ?, safety_notes = ?, safety_restrictions = ?,
+                    sort_order = ?, is_archived = ?, updated_at = ?
                 WHERE id = ?
                 """,
                 (
@@ -1540,8 +1570,12 @@ def create_or_update_module(data: dict[str, Any], module_pk: Optional[int] = Non
                     (data.get("description", existing["description"]) or "").strip(),
                     (data.get("learning_objectives", existing["learning_objectives"]) or "").strip(),
                     planned_hours,
+                    float(data.get("learn_hours", existing["learn_hours"]) or 0),
+                    float(data.get("practise_hours", existing["practise_hours"]) or 0),
+                    float(data.get("prove_hours", existing["prove_hours"]) or 0),
                     json.dumps(topics) if "topics" in data else existing["topics_json"],
                     (data.get("safety_notes", existing["safety_notes"]) or "").strip(),
+                    (data.get("safety_restrictions", existing["safety_restrictions"]) or "").strip(),
                     int(data.get("sort_order", existing["sort_order"])),
                     int(bool(data.get("is_archived", existing["is_archived"]))),
                     now,
@@ -1556,6 +1590,17 @@ def save_lesson(module_pk: int, data: dict[str, Any], lesson_pk: Optional[int] =
     if not title:
         raise ValidationError("Lesson title is required.")
     duration_minutes = max(5, int(data.get("duration_minutes", 30)))
+
+    procedures = data.get("procedures")
+    if isinstance(procedures, str):
+        procedures = [s.strip() for s in procedures.splitlines() if s.strip()]
+    elif not isinstance(procedures, list):
+        procedures = None
+
+    kchecks = data.get("knowledge_checks")
+    if not isinstance(kchecks, list):
+        kchecks = None
+
     now = utc_now_iso()
     with db_transaction() as conn:
         if not conn.execute("SELECT id FROM modules WHERE id = ?", (module_pk,)).fetchone():
@@ -1565,12 +1610,22 @@ def save_lesson(module_pk: int, data: dict[str, Any], lesson_pk: Optional[int] =
             cur = conn.execute(
                 """
                 INSERT INTO lessons (
-                    module_pk, title, content, duration_minutes, diagram_url,
-                    video_url, safety_notes, sort_order, is_demo, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    module_pk, title, learning_outcomes, content, procedures_json,
+                    examples, common_mistakes, summary, knowledge_checks_json,
+                    duration_minutes, diagram_url, video_url, safety_notes,
+                    sort_order, is_demo, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """,
                 (
-                    module_pk, title, (data.get("content") or "").strip(), duration_minutes,
+                    module_pk, title,
+                    (data.get("learning_outcomes") or "").strip(),
+                    (data.get("content") or "").strip(),
+                    json.dumps(procedures or []),
+                    (data.get("examples") or "").strip(),
+                    (data.get("common_mistakes") or "").strip(),
+                    (data.get("summary") or "").strip(),
+                    json.dumps(kchecks or []),
+                    duration_minutes,
                     (data.get("diagram_url") or "").strip(), (data.get("video_url") or "").strip(),
                     (data.get("safety_notes") or "").strip(), sort_order, now, now,
                 ),
@@ -1583,13 +1638,21 @@ def save_lesson(module_pk: int, data: dict[str, Any], lesson_pk: Optional[int] =
             conn.execute(
                 """
                 UPDATE lessons SET
-                    title = ?, content = ?, duration_minutes = ?, diagram_url = ?,
-                    video_url = ?, safety_notes = ?, sort_order = ?, updated_at = ?
+                    title = ?, learning_outcomes = ?, content = ?, procedures_json = ?,
+                    examples = ?, common_mistakes = ?, summary = ?, knowledge_checks_json = ?,
+                    duration_minutes = ?, diagram_url = ?, video_url = ?,
+                    safety_notes = ?, sort_order = ?, updated_at = ?
                 WHERE id = ?
                 """,
                 (
                     title,
+                    (data.get("learning_outcomes", existing["learning_outcomes"]) or "").strip(),
                     (data.get("content", existing["content"]) or "").strip(),
+                    json.dumps(procedures) if procedures is not None else existing["procedures_json"],
+                    (data.get("examples", existing["examples"]) or "").strip(),
+                    (data.get("common_mistakes", existing["common_mistakes"]) or "").strip(),
+                    (data.get("summary", existing["summary"]) or "").strip(),
+                    json.dumps(kchecks) if kchecks is not None else existing["knowledge_checks_json"],
                     duration_minutes,
                     (data.get("diagram_url", existing["diagram_url"]) or "").strip(),
                     (data.get("video_url", existing["video_url"]) or "").strip(),
@@ -1852,20 +1915,30 @@ def list_quiz_attempts(trainee_pk: Optional[int] = None, module_pk: Optional[int
 # Practical Tasks & Practice Attempts
 # ---------------------------------------------------------------------------
 
-def list_practical_tasks(vehicle_type: str = "", status: str = "") -> list[dict[str, Any]]:
+def list_practical_tasks(vehicle_type: str = "", status: str = "", module_pk: Optional[int] = None) -> list[dict[str, Any]]:
     conn = get_connection()
     try:
         clauses = []
         params: list[Any] = []
         if vehicle_type:
-            clauses.append("vehicle_type = ?")
+            clauses.append("pt.vehicle_type = ?")
             params.append(vehicle_type)
         if status:
-            clauses.append("status = ?")
+            clauses.append("pt.status = ?")
             params.append(status)
+        if module_pk:
+            clauses.append("pt.module_pk = ?")
+            params.append(module_pk)
         where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         rows = conn.execute(
-            f"SELECT * FROM practical_tasks {where_sql} ORDER BY task_id ASC, id ASC", params
+            f"""
+            SELECT pt.*, m.module_code, m.title AS module_title
+            FROM practical_tasks pt
+            LEFT JOIN modules m ON m.id = pt.module_pk
+            {where_sql}
+            ORDER BY pt.task_id ASC, pt.id ASC
+            """,
+            params,
         ).fetchall()
         tasks = []
         for r in rows:
@@ -1907,24 +1980,27 @@ def save_practical_task(data: dict[str, Any], task_pk: Optional[int] = None) -> 
     elif not isinstance(steps, list):
         steps = []
 
+    raw_mpk = data.get("module_pk")
+    module_pk = int(raw_mpk) if raw_mpk not in (None, "", "null") else None
     criteria = data.get("criteria")
     now = utc_now_iso()
 
     with db_transaction() as conn:
         if task_pk is None:
-            task_id = (data.get("task_id") or "").strip() or generate_code(conn, "practical_tasks", "task_id", "TSK-", 3)
+            task_id = (data.get("task_id") or "").strip() or generate_code(conn, "practical_tasks", "task_id", "PT-", 2)
             cur = conn.execute(
                 """
                 INSERT INTO practical_tasks (
-                    task_id, title, category, vehicle_type, difficulty_level,
+                    task_id, module_pk, title, category, vehicle_type, difficulty_level,
                     description, learning_objectives, tools_equipment, safety_precautions,
                     required_prior_knowledge, steps_json, expected_outcome,
+                    simulation_note, evidence_remarks_guidance,
                     estimated_duration_minutes, supervision_requirement, status,
                     is_demo, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """,
                 (
-                    task_id, title, (data.get("category") or "General Servicing").strip(),
+                    task_id, module_pk, title, (data.get("category") or "General Servicing").strip(),
                     vehicle_type, difficulty, (data.get("description") or "").strip(),
                     (data.get("learning_objectives") or "").strip(),
                     (data.get("tools_equipment") or "").strip(),
@@ -1932,6 +2008,8 @@ def save_practical_task(data: dict[str, Any], task_pk: Optional[int] = None) -> 
                     (data.get("required_prior_knowledge") or "").strip(),
                     json.dumps(steps),
                     (data.get("expected_outcome") or "").strip(),
+                    (data.get("simulation_note") or "").strip(),
+                    (data.get("evidence_remarks_guidance") or "").strip(),
                     max(5, int(data.get("estimated_duration_minutes", 45))),
                     (data.get("supervision_requirement") or "Trainer supervision required").strip(),
                     status, now, now,
@@ -1945,14 +2023,16 @@ def save_practical_task(data: dict[str, Any], task_pk: Optional[int] = None) -> 
             conn.execute(
                 """
                 UPDATE practical_tasks SET
-                    title = ?, category = ?, vehicle_type = ?, difficulty_level = ?,
+                    module_pk = ?, title = ?, category = ?, vehicle_type = ?, difficulty_level = ?,
                     description = ?, learning_objectives = ?, tools_equipment = ?,
                     safety_precautions = ?, required_prior_knowledge = ?, steps_json = ?,
-                    expected_outcome = ?, estimated_duration_minutes = ?,
-                    supervision_requirement = ?, status = ?, updated_at = ?
+                    expected_outcome = ?, simulation_note = ?, evidence_remarks_guidance = ?,
+                    estimated_duration_minutes = ?, supervision_requirement = ?,
+                    status = ?, updated_at = ?
                 WHERE id = ?
                 """,
                 (
+                    module_pk if "module_pk" in data else existing["module_pk"],
                     title,
                     (data.get("category", existing["category"]) or "").strip(),
                     vehicle_type,
@@ -1964,6 +2044,8 @@ def save_practical_task(data: dict[str, Any], task_pk: Optional[int] = None) -> 
                     (data.get("required_prior_knowledge", existing["required_prior_knowledge"]) or "").strip(),
                     json.dumps(steps) if "steps" in data else existing["steps_json"],
                     (data.get("expected_outcome", existing["expected_outcome"]) or "").strip(),
+                    (data.get("simulation_note", existing["simulation_note"]) or "").strip(),
+                    (data.get("evidence_remarks_guidance", existing["evidence_remarks_guidance"]) or "").strip(),
                     max(5, int(data.get("estimated_duration_minutes", existing["estimated_duration_minutes"]))),
                     (data.get("supervision_requirement", existing["supervision_requirement"]) or "").strip(),
                     status,
@@ -1988,16 +2070,8 @@ def save_practical_task(data: dict[str, Any], task_pk: Optional[int] = None) -> 
                     (task_pk, ctext, is_sc, is_mand, idx),
                 )
         elif task_pk and conn.execute("SELECT COUNT(*) AS c FROM task_criteria WHERE task_pk = ?", (task_pk,)).fetchone()["c"] == 0:
-            defaults = [
-                ("Maintains workshop safety & wears required PPE", 1, 1),
-                ("Correctly identifies components", 0, 1),
-                ("Selects suitable tools", 0, 1),
-                ("Uses tools correctly", 0, 1),
-                ("Follows the correct procedure", 0, 1),
-                ("Completes the task accurately", 0, 1),
-                ("Explains findings (optional)", 0, 0),
-            ]
-            for idx, (ctext, is_sc, is_mand) in enumerate(defaults, start=1):
+            from curriculum_data import STANDARD_ASSESSMENT_CRITERIA
+            for idx, (ctext, is_sc, is_mand) in enumerate(STANDARD_ASSESSMENT_CRITERIA, start=1):
                 conn.execute(
                     "INSERT INTO task_criteria (task_pk, criterion_text, is_safety_critical, is_mandatory, sort_order, is_demo) VALUES (?, ?, ?, ?, ?, 0)",
                     (task_pk, ctext, is_sc, is_mand, idx),

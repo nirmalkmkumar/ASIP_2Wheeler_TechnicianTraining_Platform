@@ -91,7 +91,14 @@
       <div class="grid grid-2">
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Training Progress by Module</h3>
+            <div>
+              <h3 class="card-title">Training Progress by Module</h3>
+              ${
+                data.curriculum_stage_summary
+                  ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Proposed ${data.curriculum_stage_summary.total_hours}h Programme · Learn: ${data.curriculum_stage_summary.learn_hours}h · Practise: ${data.curriculum_stage_summary.practise_hours}h · Prove: ${data.curriculum_stage_summary.prove_hours}h</div>`
+                  : ""
+              }
+            </div>
             <button class="btn btn-secondary btn-sm" onclick="SparkL.navigate('modules')">Open Curriculum</button>
           </div>
           <div class="stack-md">${modBars || '<p style="color:var(--text-muted)">No modules configured.</p>'}</div>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-label="Four-Stroke Petrol Engine Cycle">
+  <rect width="720" height="320" fill="#f8fafc" rx="12"/>
+  <rect x="16" y="16" width="688" height="44" fill="#0f172a" rx="8"/>
+  <text x="32" y="44" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="bold">MOD-02: Four-Stroke Petrol Engine Cycle (Intake, Compression, Power, Exhaust)</text>
+
+  <!-- Stroke 1 -->
+  <rect x="24" y="78" width="158" height="222" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" rx="8"/>
+  <text x="103" y="102" text-anchor="middle" fill="#0284c7" font-family="sans-serif" font-size="13" font-weight="bold">1. Intake</text>
+  <rect x="68" y="120" width="70" height="90" fill="#e0f2fe" stroke="#334155" stroke-width="2"/>
+  <rect x="72" y="168" width="62" height="28" fill="#64748b"/>
+  <text x="103" y="148" text-anchor="middle" fill="#0369a1" font-family="sans-serif" font-size="12" font-weight="bold">↓ Piston Down</text>
+  <text x="36" y="236" fill="#0f172a" font-family="sans-serif" font-size="11">Intake valve OPEN.</text>
+  <text x="36" y="254" fill="#475569" font-family="sans-serif" font-size="11">Air-fuel mixture enters</text>
+  <text x="36" y="270" fill="#475569" font-family="sans-serif" font-size="11">the cylinder.</text>
+
+  <!-- Stroke 2 -->
+  <rect x="195" y="78" width="158" height="222" fill="#ffffff" stroke="#d97706" stroke-width="1.5" rx="8"/>
+  <text x="274" y="102" text-anchor="middle" fill="#d97706" font-family="sans-serif" font-size="13" font-weight="bold">2. Compression</text>
+  <rect x="239" y="120" width="70" height="90" fill="#fef3c7" stroke="#334155" stroke-width="2"/>
+  <rect x="243" y="136" width="62" height="28" fill="#64748b"/>
+  <text x="274" y="185" text-anchor="middle" fill="#92400e" font-family="sans-serif" font-size="12" font-weight="bold">↑ Piston Up</text>
+  <text x="207" y="236" fill="#0f172a" font-family="sans-serif" font-size="11">Both valves CLOSED.</text>
+  <text x="207" y="254" fill="#475569" font-family="sans-serif" font-size="11">Mixture compressed</text>
+  <text x="207" y="270" fill="#475569" font-family="sans-serif" font-size="11">before spark plug fires.</text>
+
+  <!-- Stroke 3 -->
+  <rect x="366" y="78" width="158" height="222" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" rx="8"/>
+  <text x="445" y="102" text-anchor="middle" fill="#dc2626" font-family="sans-serif" font-size="13" font-weight="bold">3. Power</text>
+  <rect x="410" y="120" width="70" height="90" fill="#fee2e2" stroke="#334155" stroke-width="2"/>
+  <polygon points="445,123 451,134 439,134" fill="#dc2626"/>
+  <rect x="414" y="166" width="62" height="28" fill="#64748b"/>
+  <text x="445" y="153" text-anchor="middle" fill="#991b1b" font-family="sans-serif" font-size="11" font-weight="bold">SPARK ↓</text>
+  <text x="378" y="236" fill="#0f172a" font-family="sans-serif" font-size="11">Spark ignites mixture.</text>
+  <text x="378" y="254" fill="#475569" font-family="sans-serif" font-size="11">Expanding gas pushes</text>
+  <text x="378" y="270" fill="#475569" font-family="sans-serif" font-size="11">piston &amp; turns crankshaft.</text>
+
+  <!-- Stroke 4 -->
+  <rect x="537" y="78" width="158" height="222" fill="#ffffff" stroke="#059669" stroke-width="1.5" rx="8"/>
+  <text x="616" y="102" text-anchor="middle" fill="#059669" font-family="sans-serif" font-size="13" font-weight="bold">4. Exhaust</text>
+  <rect x="581" y="120" width="70" height="90" fill="#d1fae5" stroke="#334155" stroke-width="2"/>
+  <rect x="585" y="138" width="62" height="28" fill="#64748b"/>
+  <text x="616" y="185" text-anchor="middle" fill="#065f46" font-family="sans-serif" font-size="12" font-weight="bold">↑ Piston Up</text>
+  <text x="549" y="236" fill="#0f172a" font-family="sans-serif" font-size="11">Exhaust valve OPEN.</text>
+  <text x="549" y="254" fill="#475569" font-family="sans-serif" font-size="11">Burned gases leave via</text>
+  <text x="549" y="270" fill="#475569" font-family="sans-serif" font-size="11">exhaust pipe.</text>
+</svg>

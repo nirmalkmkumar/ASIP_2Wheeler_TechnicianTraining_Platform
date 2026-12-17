@@ -131,8 +131,14 @@ CREATE TABLE IF NOT EXISTS modules (
     description TEXT DEFAULT '',
     learning_objectives TEXT DEFAULT '',
     planned_hours REAL NOT NULL DEFAULT 0,
+    learn_hours REAL NOT NULL DEFAULT 0,
+    practise_hours REAL NOT NULL DEFAULT 0,
+    prove_hours REAL NOT NULL DEFAULT 0,
     topics_json TEXT NOT NULL DEFAULT '[]',
+    practical_activities_json TEXT NOT NULL DEFAULT '[]',
+    assessment_evidence_json TEXT NOT NULL DEFAULT '[]',
     safety_notes TEXT DEFAULT '',
+    safety_restrictions TEXT DEFAULT '',
     sort_order INTEGER NOT NULL DEFAULT 1,
     is_proposed_curriculum INTEGER NOT NULL DEFAULT 1,
     is_archived INTEGER NOT NULL DEFAULT 0,
@@ -145,7 +151,13 @@ CREATE TABLE IF NOT EXISTS lessons (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     module_pk INTEGER NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
+    learning_outcomes TEXT DEFAULT '',
     content TEXT NOT NULL DEFAULT '',
+    procedures_json TEXT NOT NULL DEFAULT '[]',
+    examples TEXT DEFAULT '',
+    common_mistakes TEXT DEFAULT '',
+    summary TEXT DEFAULT '',
+    knowledge_checks_json TEXT NOT NULL DEFAULT '[]',
     duration_minutes INTEGER NOT NULL DEFAULT 30,
     diagram_url TEXT DEFAULT '',
     video_url TEXT DEFAULT '',
@@ -243,6 +255,7 @@ CREATE TABLE IF NOT EXISTS attendance_audit_log (
 CREATE TABLE IF NOT EXISTS practical_tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     task_id TEXT UNIQUE NOT NULL,
+    module_pk INTEGER REFERENCES modules(id) ON DELETE SET NULL,
     title TEXT NOT NULL,
     category TEXT NOT NULL DEFAULT 'General Servicing',
     vehicle_type TEXT NOT NULL DEFAULT 'General' CHECK (vehicle_type IN ('Petrol', 'EV', 'General')),
@@ -254,6 +267,8 @@ CREATE TABLE IF NOT EXISTS practical_tasks (
     required_prior_knowledge TEXT DEFAULT '',
     steps_json TEXT NOT NULL DEFAULT '[]',
     expected_outcome TEXT DEFAULT '',
+    simulation_note TEXT DEFAULT '',
+    evidence_remarks_guidance TEXT DEFAULT '',
     estimated_duration_minutes INTEGER NOT NULL DEFAULT 45,
     supervision_requirement TEXT NOT NULL DEFAULT 'Trainer supervision required',
     status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive')),
@@ -377,6 +392,29 @@ CREATE INDEX IF NOT EXISTS idx_photos_attempt ON evidence_photos(attempt_pk);
 """
 
 
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
 def init_db() -> None:
     with db_transaction() as conn:
         conn.executescript(SCHEMA_SQL)
+        _ensure_column(conn, "modules", "learn_hours", "REAL NOT NULL DEFAULT 0")
+        _ensure_column(conn, "modules", "practise_hours", "REAL NOT NULL DEFAULT 0")
+        _ensure_column(conn, "modules", "prove_hours", "REAL NOT NULL DEFAULT 0")
+        _ensure_column(conn, "modules", "practical_activities_json", "TEXT NOT NULL DEFAULT '[]'")
+        _ensure_column(conn, "modules", "assessment_evidence_json", "TEXT NOT NULL DEFAULT '[]'")
+        _ensure_column(conn, "modules", "safety_restrictions", "TEXT DEFAULT ''")
+
+        _ensure_column(conn, "lessons", "learning_outcomes", "TEXT DEFAULT ''")
+        _ensure_column(conn, "lessons", "procedures_json", "TEXT NOT NULL DEFAULT '[]'")
+        _ensure_column(conn, "lessons", "examples", "TEXT DEFAULT ''")
+        _ensure_column(conn, "lessons", "common_mistakes", "TEXT DEFAULT ''")
+        _ensure_column(conn, "lessons", "summary", "TEXT DEFAULT ''")
+        _ensure_column(conn, "lessons", "knowledge_checks_json", "TEXT NOT NULL DEFAULT '[]'")
+
+        _ensure_column(conn, "practical_tasks", "module_pk", "INTEGER REFERENCES modules(id) ON DELETE SET NULL")
+        _ensure_column(conn, "practical_tasks", "simulation_note", "TEXT DEFAULT ''")
+        _ensure_column(conn, "practical_tasks", "evidence_remarks_guidance", "TEXT DEFAULT ''")
